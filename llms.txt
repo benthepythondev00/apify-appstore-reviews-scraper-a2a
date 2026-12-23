@@ -1,0 +1,56 @@
+# App Store Reviews Scraper A2A Agent
+
+> A2A v1.0 Agent Card and JSON-RPC 2.0 server for the App Store Reviews Scraper Apify Actor, returning live App Store review rows and deterministic review summaries.
+
+## What it is
+
+App Store Reviews Scraper A2A is a self-hostable A2A v1.0 agent for reading public Apple App Store reviews for any iPhone, iPad or Mac app across 48 country storefronts. It wraps the public Apify Actor at https://apify.com/benthepythondev/appstore-reviews-scraper. Agents discover it at `/.well-known/agent-card.json`, read the two skills, and call `POST /a2a` with JSON-RPC 2.0.
+
+## Skills
+
+- `appstore.search_reviews`: scrape App Store reviews by `appIds` or `appUrls` (up to 100 apps), `countries` (up to 48 codes, default `us`), `maxReviews` (0 to 2000 per app per country, default 5; 0 means up to 500), `sortBy` (`mostRecent`, `mostHelpful` or `both`), `minRating` and `maxRating` (1 to 5 star filter), `monitorMode` (new reviews only, zero-row baseline first run) and `delaySeconds` (0.3 to 5). Returns rows with review_id, app_id, app_name, author_name, rating, title, content, is_edited, country, review_date, updated_date, app_url, average_user_rating and user_rating_count.
+- `appstore.review_summary`: run a search and compute review_count, app_count, rated_count, average_rating, by_rating, with_title_count, with_content_count, with_author_count, with_date_count, by_country, by_app, earliest_review_date and latest_review_date from the returned rows only. Counts are returned rows, not the app's total review count or App Store rating summary.
+
+## Endpoints (after self-hosting)
+
+- Agent Card: `/.well-known/agent-card.json` (A2A v1.0 AgentCard, JSONRPC interface at `/a2a`)
+- Catalog: `/.well-known/agents.json` (array of agents with capability JSON Schemas)
+- RPC: `POST /a2a` with methods `SendMessage`, `GetTask`, `ListTasks`, `CancelTask`
+- Health: `GET /health`
+
+## Setup
+
+Requirements: Python 3.9 or newer, no third-party packages.
+
+```bash
+git clone https://github.com/benthepythondev00/apify-appstore-reviews-scraper-a2a.git
+cd apify-appstore-reviews-scraper-a2a
+python3 -m unittest discover -s tests -v
+export APIFY_TOKEN=<your Apify API token>
+export A2A_PUBLIC_URL=https://your-agent-host.example
+python3 server.py --host 127.0.0.1 --port 8787
+```
+
+## Key facts
+
+- Protocol: A2A 1.0, JSON-RPC 2.0 binding.
+- Capabilities: streaming false, pushNotifications false, extendedAgentCard false.
+- Default input: appIds `["333903271"]`, appUrls `[]`, countries `["us"]`, maxReviews 5, sortBy `mostRecent`, minRating 1, maxRating 5, monitorMode false, delaySeconds 0.5.
+- An empty run ends SUCCEEDED with one `{"status": "no_results"}` marker row; the A2A server drops it and completes the task with count 0 and the run status message in note.
+- Monitor mode stores seen review ids in the Apify account's named key-value store `appstore-reviews-monitor`; the first run per app and country is a baseline with zero rows.
+- `version`, `vote_count`, `vote_sum` and `author_uri` are null in every row because the App Store review API does not expose them.
+- Task state is in memory for the last 500 tasks and is not persisted across restarts.
+- Every request runs the paid Apify Actor on the server's account. Set `A2A_BEARER_TOKEN` when exposed publicly.
+- App Store reviews and author display names are public but personal data; handle them under GDPR and Apple's terms.
+- Product page and live pricing: https://apify.com/benthepythondev/appstore-reviews-scraper
+- Source: https://github.com/benthepythondev00/apify-appstore-reviews-scraper-a2a
+
+## Example task
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"msg-1","role":"ROLE_USER","parts":[{"data":{"appIds":["333903271"],"countries":["us","gb"],"maxReviews":100,"sortBy":"mostRecent"}}]}}}
+```
+
+## Independent project
+
+This is an independent wrapper around the public Apify Actor. It is not endorsed by Apify or by Apple. Handle review data under applicable data-protection law and the source site's terms.

@@ -1,0 +1,54 @@
+{
+  "actor": "benthepythondev/appstore-reviews-scraper",
+  "actor_id": "sRBVxsrtIIfO0Niee",
+  "name": "appstore-reviews-scraper",
+  "title": "⭐ App Store Reviews Scraper - iOS & macOS Reviews",
+  "username": "benthepythondev",
+  "description": "Scrape Apple App Store reviews of any iPhone, iPad or Mac app: star rating, title, full text, author, date and country across 48 storefronts. Filter by stars, or use monitor mode to get only new reviews (1-star alerts). No Apple login or API key. From $2 per 1,000 reviews.",
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "AUTOMATION",
+    "SEO_TOOLS"
+  ],
+  "picture_url": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/OrNCCV6o1j55LyOTZ-actor-sRBVxsrtIIfO0Niee-ttbItF5OrX-Gemini_Generated_Image_r2mlo0r2mlo0r2ml.jpeg",
+  "store_url": "https://apify.com/benthepythondev/appstore-reviews-scraper",
+  "version": "1.0.47",
+  "pricing": {
+    "model": "PAY_PER_EVENT",
+    "events": [
+      {
+        "key": "apify-actor-start",
+        "title": "Actor Start",
+        "description": "Charged when the Actor starts running. Number of events charged depends on Actor memory (one event per GB, minimum one event).",
+        "price_usd_free": 5e-05,
+        "primary": false,
+        "one_time": true
+      },
+      {
+        "key": "apify-default-dataset-item",
+        "title": "result",
+        "description": "Single result in the default dataset.",
+        "price_usd_free": 0.002,
+        "primary": true,
+        "one_time": false
+      }
+    ]
+  },
+  "example_input": {
+    "appIds": [
+      "333903271"
+    ],
+    "countries": [
+      "us"
+    ],
+    "maxReviews": 3,
+    "sortBy": "mostRecent",
+    "delaySeconds": 0.5
+  },
+  "stats": {
+    "total_runs": 2560,
+    "total_users": 158,
+    "users_30d": 3
+  },
+  "generated_at": "2026-12-23T00:14:01Z"
+}

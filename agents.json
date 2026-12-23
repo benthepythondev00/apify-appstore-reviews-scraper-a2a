@@ -1,0 +1,403 @@
+[
+  {
+    "name": "⭐ App Store Reviews Scraper - iOS & macOS Reviews",
+    "description": "Scrape Apple App Store reviews of any iPhone, iPad or Mac app: star rating, title, full text, author, date and country across 48 storefronts. Filter by stars, or use monitor mode to get only new reviews (1-star alerts). No Apple login or API key. From $2 per 1,000 reviews.",
+    "url": "https://apify-appstore-reviews-scraper-a2a.example.com/a2a",
+    "version": "1.0.47",
+    "capabilities": [
+      {
+        "name": "search_reviews",
+        "description": "Scrape public App Store reviews for one or more apps and storefronts by app ID or App Store URL, with star filters, sort order and optional monitor mode for new reviews only.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "appIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "maxItems": 100,
+              "default": [
+                "333903271"
+              ],
+              "description": "App Store app IDs (digits after /id in an App Store URL, for example 333903271) or full App Store URLs. Up to 100 apps per run. When appIds is omitted and appUrls is supplied, only appUrls is read; with both empty the Actor reads 333903271."
+            },
+            "appUrls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 500
+              },
+              "maxItems": 100,
+              "default": [],
+              "description": "Full App Store URLs such as https://apps.apple.com/us/app/x/id333903271. The app ID is extracted from each URL. Up to 100 URLs per run."
+            },
+            "countries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "us",
+                  "gb",
+                  "ca",
+                  "au",
+                  "de",
+                  "fr",
+                  "es",
+                  "it",
+                  "jp",
+                  "cn",
+                  "kr",
+                  "br",
+                  "mx",
+                  "in",
+                  "ru",
+                  "nl",
+                  "se",
+                  "no",
+                  "dk",
+                  "fi",
+                  "pl",
+                  "tr",
+                  "sa",
+                  "ae",
+                  "sg",
+                  "hk",
+                  "tw",
+                  "th",
+                  "id",
+                  "my",
+                  "ph",
+                  "vn",
+                  "nz",
+                  "za",
+                  "ie",
+                  "at",
+                  "ch",
+                  "be",
+                  "pt",
+                  "cz",
+                  "hu",
+                  "ro",
+                  "gr",
+                  "il",
+                  "ar",
+                  "cl",
+                  "co",
+                  "pe"
+                ]
+              },
+              "uniqueItems": true,
+              "maxItems": 48,
+              "default": [
+                "us"
+              ],
+              "description": "Two-letter App Store storefront country codes to read (48 supported). Defaults to us when empty."
+            },
+            "maxReviews": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "default": 5,
+              "description": "Maximum reviews saved per app per country. 0 means up to 500. With minRating or maxRating the limit counts only reviews inside the star range. Reviews filtered out are not saved and not charged."
+            },
+            "sortBy": {
+              "type": "string",
+              "enum": [
+                "mostRecent",
+                "mostHelpful",
+                "both"
+              ],
+              "default": "mostRecent",
+              "description": "Review order: mostRecent, mostHelpful, or both (merges the newest and most helpful lists, removes duplicates, then applies maxReviews)."
+            },
+            "minRating": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 1,
+              "description": "Keep only reviews with at least this many stars (1 to 5)."
+            },
+            "maxRating": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 5,
+              "description": "Keep only reviews with at most this many stars (1 to 5)."
+            },
+            "monitorMode": {
+              "type": "boolean",
+              "default": false,
+              "description": "Scheduled new-review mode. The first run for an app and country records a baseline and saves nothing; later runs save only reviews written since the previous run. Seen review ids are stored in the named key-value store appstore-reviews-monitor on the Apify account that runs the Actor."
+            },
+            "delaySeconds": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 5.0,
+              "default": 0.5,
+              "description": "Delay between requests to Apple, from 0.3 to 5 seconds."
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "skill": {
+              "type": "string"
+            },
+            "input": {
+              "type": "object"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "description": "One App Store review with fields review_id, app_id, app_name, author_name, author_uri, rating, title, content, version, vote_count, vote_sum, is_edited, country, review_date, updated_date, app_url, average_user_rating and user_rating_count. version, vote_count, vote_sum and author_uri are null because the App Store review API does not return them."
+              }
+            },
+            "runId": {
+              "type": "string"
+            },
+            "datasetId": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "review_summary",
+        "description": "Aggregate returned App Store review rows into review count, average rating, star distribution, country and app counts, field coverage and the returned date range.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "appIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "maxItems": 100,
+              "default": [
+                "333903271"
+              ],
+              "description": "App Store app IDs (digits after /id in an App Store URL, for example 333903271) or full App Store URLs. Up to 100 apps per run. When appIds is omitted and appUrls is supplied, only appUrls is read; with both empty the Actor reads 333903271."
+            },
+            "appUrls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 500
+              },
+              "maxItems": 100,
+              "default": [],
+              "description": "Full App Store URLs such as https://apps.apple.com/us/app/x/id333903271. The app ID is extracted from each URL. Up to 100 URLs per run."
+            },
+            "countries": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "us",
+                  "gb",
+                  "ca",
+                  "au",
+                  "de",
+                  "fr",
+                  "es",
+                  "it",
+                  "jp",
+                  "cn",
+                  "kr",
+                  "br",
+                  "mx",
+                  "in",
+                  "ru",
+                  "nl",
+                  "se",
+                  "no",
+                  "dk",
+                  "fi",
+                  "pl",
+                  "tr",
+                  "sa",
+                  "ae",
+                  "sg",
+                  "hk",
+                  "tw",
+                  "th",
+                  "id",
+                  "my",
+                  "ph",
+                  "vn",
+                  "nz",
+                  "za",
+                  "ie",
+                  "at",
+                  "ch",
+                  "be",
+                  "pt",
+                  "cz",
+                  "hu",
+                  "ro",
+                  "gr",
+                  "il",
+                  "ar",
+                  "cl",
+                  "co",
+                  "pe"
+                ]
+              },
+              "uniqueItems": true,
+              "maxItems": 48,
+              "default": [
+                "us"
+              ],
+              "description": "Two-letter App Store storefront country codes to read (48 supported). Defaults to us when empty."
+            },
+            "maxReviews": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "default": 5,
+              "description": "Maximum reviews saved per app per country. 0 means up to 500. With minRating or maxRating the limit counts only reviews inside the star range. Reviews filtered out are not saved and not charged."
+            },
+            "sortBy": {
+              "type": "string",
+              "enum": [
+                "mostRecent",
+                "mostHelpful",
+                "both"
+              ],
+              "default": "mostRecent",
+              "description": "Review order: mostRecent, mostHelpful, or both (merges the newest and most helpful lists, removes duplicates, then applies maxReviews)."
+            },
+            "minRating": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 1,
+              "description": "Keep only reviews with at least this many stars (1 to 5)."
+            },
+            "maxRating": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 5,
+              "description": "Keep only reviews with at most this many stars (1 to 5)."
+            },
+            "monitorMode": {
+              "type": "boolean",
+              "default": false,
+              "description": "Scheduled new-review mode. The first run for an app and country records a baseline and saves nothing; later runs save only reviews written since the previous run. Seen review ids are stored in the named key-value store appstore-reviews-monitor on the Apify account that runs the Actor."
+            },
+            "delaySeconds": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 5.0,
+              "default": 0.5,
+              "description": "Delay between requests to Apple, from 0.3 to 5 seconds."
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        },
+        "output_schema": {
+          "type": "object",
+          "properties": {
+            "skill": {
+              "type": "string"
+            },
+            "input": {
+              "type": "object"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "summary": {
+              "type": "object",
+              "properties": {
+                "review_count": {
+                  "type": "integer"
+                },
+                "app_count": {
+                  "type": "integer"
+                },
+                "rated_count": {
+                  "type": "integer"
+                },
+                "average_rating": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "by_rating": {
+                  "type": "object"
+                },
+                "with_title_count": {
+                  "type": "integer"
+                },
+                "with_content_count": {
+                  "type": "integer"
+                },
+                "with_author_count": {
+                  "type": "integer"
+                },
+                "with_date_count": {
+                  "type": "integer"
+                },
+                "by_country": {
+                  "type": "object"
+                },
+                "by_app": {
+                  "type": "object"
+                },
+                "earliest_review_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "latest_review_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "authentication": {
+      "type": "none"
+    },
+    "logo_url": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/OrNCCV6o1j55LyOTZ-actor-sRBVxsrtIIfO0Niee-ttbItF5OrX-Gemini_Generated_Image_r2mlo0r2mlo0r2ml.jpeg",
+    "agent_card_url": "https://apify-appstore-reviews-scraper-a2a.example.com/.well-known/agent-card.json",
+    "documentation_url": "https://apify.com/benthepythondev/appstore-reviews-scraper"
+  }
+]

@@ -1,0 +1,96 @@
+{
+  "name": "⭐ App Store Reviews Scraper - iOS & macOS Reviews",
+  "description": "Scrape Apple App Store reviews of any iPhone, iPad or Mac app: star rating, title, full text, author, date and country across 48 storefronts. Filter by stars, or use monitor mode to get only new reviews (1-star alerts). No Apple login or API key. From $2 per 1,000 reviews.",
+  "supportedInterfaces": [
+    {
+      "url": "https://apify-appstore-reviews-scraper-a2a.example.com/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": {
+    "organization": "benthepythondev",
+    "url": "https://apify.com/benthepythondev"
+  },
+  "version": "1.0.47",
+  "documentationUrl": "https://apify.com/benthepythondev/appstore-reviews-scraper",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "appstore.search_reviews",
+      "name": "Scrape Apple App Store reviews for any iOS, iPad or macOS app across 48 storefronts",
+      "description": "Read public App Store customer reviews for one or more apps and return one normalized row per review. Maps directly to the Apify Actor input schema: appIds (up to 100 app IDs or App Store URLs), appUrls (up to 100 full App Store URLs), countries (up to 48 storefront codes, default us), maxReviews (0 to 2000 per app per country, default 5; 0 means up to 500), sortBy (mostRecent, mostHelpful or both), minRating and maxRating (1 to 5 star filter; filtered reviews are not saved or charged), monitorMode (only reviews written since the previous run, with a baseline first run) and delaySeconds (0.3 to 5). Rows carry review_id, app_id, app_name, author_name, rating, title, content, is_edited, country, review_date, updated_date, app_url, average_user_rating and user_rating_count.",
+      "tags": [
+        "app-store",
+        "apple",
+        "ios",
+        "macos",
+        "app-reviews",
+        "reviews",
+        "ratings",
+        "aso",
+        "app-marketing",
+        "apify",
+        "review-monitor",
+        "sentiment-data"
+      ],
+      "examples": [
+        "Get App Store reviews for app 333903271 in us, maxReviews 25",
+        "Scrape 100 newest reviews for app 389801252 in us and gb",
+        "Find 1-star reviews for app 333903271 in gb, maxReviews 50",
+        "{\"appIds\": [\"333903271\"], \"countries\": [\"us\", \"gb\"], \"maxReviews\": 100, \"sortBy\": \"mostRecent\"}"
+      ],
+      "inputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    },
+    {
+      "id": "appstore.review_summary",
+      "name": "Summarize App Store review rows by rating, country, app and date range",
+      "description": "Run the same App Store review search and return deterministic aggregates computed only from the returned rows: review_count, app_count, rated_count, average_rating (mean of returned review ratings, not the App Store average), by_rating counts for 1 to 5 stars, title, content, author and date coverage, by_country and by_app counts, and earliest_review_date and latest_review_date. Counts are returned rows, not the app's total review count or App Store rating summary. No sentiment score is invented.",
+      "tags": [
+        "app-store",
+        "app-reviews",
+        "ratings",
+        "statistics",
+        "review-analysis",
+        "aso",
+        "rating-breakdown",
+        "app-marketing",
+        "by-country",
+        "apify"
+      ],
+      "examples": [
+        "Summarize App Store reviews for app 333903271 in us",
+        "Rating breakdown and review count by country for app 389801252 in us and gb",
+        "{\"skill\": \"appstore.review_summary\", \"appIds\": [\"333903271\"], \"countries\": [\"us\"], \"maxReviews\": 100}"
+      ],
+      "inputModes": [
+        "application/json",
+        "text/plain"
+      ],
+      "outputModes": [
+        "application/json",
+        "text/plain"
+      ]
+    }
+  ],
+  "iconUrl": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/OrNCCV6o1j55LyOTZ-actor-sRBVxsrtIIfO0Niee-ttbItF5OrX-Gemini_Generated_Image_r2mlo0r2mlo0r2ml.jpeg"
+}
